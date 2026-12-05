@@ -28,7 +28,7 @@ class Destination {
       descripcion: json['descripcion'] as String?,
       ubicacion: json['ubicacion'] as String?,
       horario: json['horario'] as String?,
-      precioEntrada: (json['precio_entrada'] as num).toDouble(),
+      precioEntrada: double.parse(json['precio_entrada'].toString()),
       actividad: json['actividad'] as String?,
       idCategoria: json['id_categoria'] as int,
     );
