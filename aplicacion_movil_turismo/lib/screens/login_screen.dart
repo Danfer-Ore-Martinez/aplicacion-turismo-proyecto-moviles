@@ -179,15 +179,16 @@ class _LoginScreenState extends State<LoginScreen> {
           ? AppDarkColors.background
           : AppColors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  children: [
-                    Padding(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Form(
+              key: _formKey,
+              child: CustomScrollView(
+                slivers: [
+                  // Contenido del formulario
+                  SliverToBoxAdapter(
+                    child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 24,
                       ),
@@ -319,7 +320,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 onPressed: () {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (_) => const RegisterScreen(),
+                                      builder: (_) =>
+                                          const RegisterScreen(),
                                     ),
                                   );
                                 },
@@ -333,20 +335,25 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ],
                           ),
+                          const SizedBox(height: 24),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
+                  ),
 
-                    // Imagen inferior de la Huacachina
-                    Image.asset(
-                      'assets/images/huacachina_login.jpg',
+                  // Imagen inferior que ocupa el espacio disponible
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: SizedBox(
                       width: double.infinity,
                       height: 180,
-                      fit: BoxFit.cover,
+                      child: Image.asset(
+                        'assets/images/huacachina_login.jpg',
+                        fit: BoxFit.cover,
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
