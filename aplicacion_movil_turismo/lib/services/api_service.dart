@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../models/destination_model.dart';
 import '../models/category_model.dart';
+import '../models/usuario_model.dart';
 
 /// Servicio de comunicación con la API REST del backend
 ///
@@ -477,6 +478,168 @@ class ApiService {
     } catch (e) {
       debugPrint('[API] eliminarDetalleApi error: $e');
       return false;
+    }
+  }
+
+  // ============================================================
+  //  Conexiones a la API de usuarios (modulo Login y Perfil)
+  // ============================================================
+
+  /// Registra un nuevo usuario.
+  static Future<Usuario> registrarUsuario({
+    required String nombre,
+    required String correo,
+    required String contrasena,
+  }) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$_baseUrl/usuarios/registro'),
+            headers: _jsonHeaders,
+            body: json.encode({
+              'nombre': nombre,
+              'correo': correo,
+              'contrasena': contrasena,
+            }),
+          )
+          .timeout(_timeout);
+
+      if (response.statusCode == 201) {
+        return Usuario.fromJson(json.decode(response.body));
+      }
+
+      if (response.statusCode == 409) {
+        throw Exception('El correo ya está registrado');
+      }
+
+      if (response.statusCode == 422) {
+        throw Exception('Los datos ingresados no son válidos');
+      }
+
+      throw Exception('No se pudo registrar el usuario');
+    } catch (e) {
+      debugPrint('[API] registrarUsuario error: $e');
+      rethrow;
+    }
+  }
+
+  /// Inicia sesión con el correo y la contraseña del usuario.
+  static Future<Usuario> iniciarSesion({
+    required String correo,
+    required String contrasena,
+  }) async {
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$_baseUrl/usuarios/login'),
+            headers: _jsonHeaders,
+            body: json.encode({'correo': correo, 'contrasena': contrasena}),
+          )
+          .timeout(_timeout);
+
+      if (response.statusCode == 200) {
+        return Usuario.fromJson(json.decode(response.body));
+      }
+
+      if (response.statusCode == 401) {
+        throw Exception('Correo o contraseña incorrectos');
+      }
+
+      if (response.statusCode == 422) {
+        throw Exception('Los datos ingresados no son válidos');
+      }
+
+      throw Exception('No se pudo iniciar sesión');
+    } catch (e) {
+      debugPrint('[API] iniciarSesion error: $e');
+      rethrow;
+    }
+  }
+
+  /// Obtiene los datos de un usuario por su ID.
+  static Future<Usuario> obtenerUsuario(int idUsuario) async {
+    try {
+      final response = await http
+          .get(Uri.parse('$_baseUrl/usuarios/$idUsuario'))
+          .timeout(_timeout);
+
+      if (response.statusCode == 200) {
+        return Usuario.fromJson(json.decode(response.body));
+      }
+
+      if (response.statusCode == 404) {
+        throw Exception('Usuario no encontrado');
+      }
+
+      throw Exception('No se pudo obtener el usuario');
+    } catch (e) {
+      debugPrint('[API] obtenerUsuario error: $e');
+      rethrow;
+    }
+  }
+  /// Obtiene los destinos favoritos de un usuario.
+  static Future<List<Destination>> obtenerFavoritos(int idUsuario) async {
+    try {
+      final response = await http.get(
+        Uri.parse('$_baseUrl/usuarios/$idUsuario/favoritos'),
+      ).timeout(_timeout);
+
+      if (response.statusCode == 200) {
+        final List<dynamic> data = jsonDecode(response.body);
+
+        return data.map((item) {
+          return Destination.fromJson(
+            item['destino'] as Map<String, dynamic>,
+          );
+        }).toList();
+      }
+
+      throw Exception('No se pudieron obtener los favoritos');
+    } catch (e) {
+      debugPrint('Error al obtener favoritos: $e');
+      rethrow;
+    }
+  }
+  /// Agrega un destino a los favoritos del usuario.
+  static Future<void> agregarFavorito(
+    int idUsuario,
+    int idDestino,
+  ) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$_baseUrl/usuarios/$idUsuario/favoritos'),
+        headers: _jsonHeaders,
+        body: jsonEncode({
+          'id_destino': idDestino,
+        }),
+      ).timeout(_timeout);
+
+      if (response.statusCode != 201) {
+        throw Exception('No se pudo agregar el favorito');
+      }
+    } catch (e) {
+      debugPrint('Error al agregar favorito: $e');
+      rethrow;
+    }
+  }
+  /// Elimina un destino de los favoritos del usuario.
+  static Future<void> eliminarFavorito(
+    int idUsuario,
+    int idDestino,
+  ) async {
+    try {
+      final response = await http.delete(
+        Uri.parse(
+          '$_baseUrl/usuarios/$idUsuario/favoritos/$idDestino',
+        ),
+      ).timeout(_timeout);
+
+      if (response.statusCode != 204) {
+        throw Exception('No se pudo eliminar el favorito');
+      }
+    } catch (e) {
+      debugPrint('Error al eliminar favorito: $e');
+      rethrow;
     }
   }
 }
