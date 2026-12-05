@@ -11,7 +11,9 @@ import '../services/itinerario_local_service.dart';
 // Modulo Mi viaje: crea itinerarios locales, agrega destinos por dia
 // y muestra un presupuesto estimado. No requiere inicio de sesion.
 class MiViajeScreen extends StatefulWidget {
-  const MiViajeScreen({super.key});
+  final bool activo;
+
+  const MiViajeScreen({super.key, this.activo = false});
 
   @override
   State<MiViajeScreen> createState() => _MiViajeScreenState();
@@ -28,6 +30,12 @@ class _MiViajeScreenState extends State<MiViajeScreen> {
   void initState() {
     super.initState();
     _cargar();
+  }
+
+  @override
+  void didUpdateWidget(covariant MiViajeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.activo && !oldWidget.activo) _cargar();
   }
 
   Future<void> _cargar() async {

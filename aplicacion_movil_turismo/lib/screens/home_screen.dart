@@ -16,6 +16,7 @@ import '../components/bottom_nav_bar.dart';
 import 'destinos_screen.dart';
 import 'mi_viaje_screen.dart';
 import 'profile_screen.dart';
+import 'viajes_screen.dart';
 
 /// Pantalla principal de la aplicación
 /// Muestra la lista de destinos turísticos de Ica con búsqueda
@@ -213,8 +214,8 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           _buildHomeTab(),
           const DestinosScreen(),
-          const MiViajeScreen(),
-          _buildPlaceholder('Viajes', Icons.luggage),
+          MiViajeScreen(activo: _currentIndex == 2),
+          const ViajesScreen(),
           const ProfileScreen(),
         ],
       ),
