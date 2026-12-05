@@ -152,7 +152,7 @@ class DestinationCard extends StatelessWidget {
       'Cañón de los Perdidos': 'assets/images/canion_perdidos.jpg',
       'Santuario del Señor de Luren': 'assets/images/luren.jpg',
       'Bosque de Piedras': 'assets/images/bosque_frailes.jpg',
-      'Palmera de las 7 Cabezas': 'assets/images/palmeras.png',
+      'Palmera de las 7 Cabezas': 'assets/images/palmeras.jpg',
       'Fiesta de la Vendimia': 'assets/images/vendimia.jpg',
       'Procesión del Señor de Luren': 'assets/images/procesion_luren.jpg',
       'Museo Adolfo Bermúdez Jenkins': 'assets/images/museo_adolfo.jpg',
