@@ -10,6 +10,7 @@ import '../services/api_service.dart';
 import '../components/destination_card.dart';
 import '../components/custom_search_bar.dart';
 import '../components/bottom_nav_bar.dart';
+import 'destinos_screen.dart';
 import 'mi_viaje_screen.dart';
 
 /// Pantalla principal de la aplicación
@@ -122,7 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
         index: _currentIndex,
         children: [
           _buildHomeTab(),
-          _buildPlaceholder('Destinos', Icons.explore),
+          const DestinosScreen(),
           const MiViajeScreen(),
           _buildPlaceholder('Viajes', Icons.luggage),
           _buildPlaceholder('Perfil', Icons.person),
@@ -262,7 +263,7 @@ class _HomeScreenState extends State<HomeScreen> {
             'Sección en desarrollo',
             style: AppTextStyles.secondaryText.copyWith(
               color: isDark
-                  ? AppDarkColors.textSecondary.withValues(alpha: 0.4)
+                  ? AppDarkColors.textSecondary
                   : AppColors.textPrimary.withValues(alpha: 0.4),
             ),
           ),
