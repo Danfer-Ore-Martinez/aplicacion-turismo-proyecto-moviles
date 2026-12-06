@@ -57,8 +57,7 @@ class ApiService {
     {
       'id_destino': 1,
       'nombre': 'Laguna de Huacachina',
-      'descripcion':
-          'Oasis natural rodeado de dunas, ideal para sandboard y paseos en tubular.',
+      'descripcion': 'Oasis natural rodeado de dunas, ideal para sandboard y paseos en tubular.',
       'ubicacion': 'Huacachina, Ica, Perú',
       'horario': 'Abierto todo el día',
       'precio_entrada': 0,
@@ -68,8 +67,7 @@ class ApiService {
     {
       'id_destino': 2,
       'nombre': 'Parque Temático de Cachiche',
-      'descripcion':
-          'Parque temático basado en leyendas locales, con la famosa escultura de la bruja de Cachiche.',
+      'descripcion': 'Parque temático basado en leyendas locales, con la famosa escultura de la bruja de Cachiche.',
       'ubicacion': 'Cachiche, Ica, Perú',
       'horario': '8:00 AM - 6:00 PM',
       'precio_entrada': 0,
@@ -79,8 +77,7 @@ class ApiService {
     {
       'id_destino': 3,
       'nombre': 'Hacienda Tacama',
-      'descripcion':
-          'La bodega más antigua de América, especializada en la producción de vinos y piscos premium.',
+      'descripcion': 'La bodega más antigua de América, especializada en la producción de vinos y piscos premium.',
       'ubicacion': 'La Tacama, Ica, Perú',
       'horario': '9:00 AM - 5:00 PM',
       'precio_entrada': 0,
@@ -90,8 +87,7 @@ class ApiService {
     {
       'id_destino': 4,
       'nombre': 'Cañón de los Perdidos',
-      'descripcion':
-          'Impresionante cañón con paredes de roca ideales para rappel, caminatas y deportes extremos.',
+      'descripcion': 'Impresionante cañón con paredes de roca ideales para rappel, caminatas y deportes extremos.',
       'ubicacion': 'Los Aquijes, Ica, Perú',
       'horario': '7:00 AM - 4:00 PM',
       'precio_entrada': 0,
@@ -101,8 +97,7 @@ class ApiService {
     {
       'id_destino': 5,
       'nombre': 'Santuario del Señor de Luren',
-      'descripcion':
-          'Templo principal de Ica que alberga la imagen del Señor de Luren, patrón de la ciudad.',
+      'descripcion': 'Templo principal de Ica que alberga la imagen del Señor de Luren, patrón de la ciudad.',
       'ubicacion': 'Centro de Ica, Perú',
       'horario': '6:00 AM - 8:00 PM',
       'precio_entrada': 0,
@@ -112,8 +107,7 @@ class ApiService {
     {
       'id_destino': 6,
       'nombre': 'Bosque de Piedras',
-      'descripcion':
-          'Formaciones rocosas naturales con figuras caprichosas esculpidas por el viento y el tiempo.',
+      'descripcion': 'Formaciones rocosas naturales con figuras caprichosas esculpidas por el viento y el tiempo.',
       'ubicacion': 'Subtanjalla, Ica, Perú',
       'horario': '8:00 AM - 5:00 PM',
       'precio_entrada': 0,
@@ -123,8 +117,7 @@ class ApiService {
     {
       'id_destino': 7,
       'nombre': 'Palmera de las 7 Cabezas',
-      'descripcion':
-          'Palmera datilera única en el mundo con siete cabezas, considerada patrimonio natural de Ica.',
+      'descripcion': 'Palmera datilera única en el mundo con siete cabezas, considerada patrimonio natural de Ica.',
       'ubicacion': 'San Juan Bautista, Ica, Perú',
       'horario': 'Abierto todo el día',
       'precio_entrada': 0,
@@ -134,8 +127,7 @@ class ApiService {
     {
       'id_destino': 8,
       'nombre': 'Fiesta de la Vendimia',
-      'descripcion':
-          'Celebración anual en honor a la cosecha de uva, con elección de reina, desfiles y degustación de vinos.',
+      'descripcion': 'Celebración anual en honor a la cosecha de uva, con elección de reina, desfiles y degustación de vinos.',
       'ubicacion': 'Plaza de Armas de Ica, Perú',
       'horario': 'Marzo (evento anual)',
       'precio_entrada': 0,
@@ -145,8 +137,7 @@ class ApiService {
     {
       'id_destino': 9,
       'nombre': 'Procesión del Señor de Luren',
-      'descripcion':
-          'Tradición religiosa centenaria donde la imagen del Señor de Luren recorre las calles de Ica.',
+      'descripcion': 'Tradición religiosa centenaria donde la imagen del Señor de Luren recorre las calles de Ica.',
       'ubicacion': 'Centro de Ica, Perú',
       'horario': 'Septiembre (evento anual)',
       'precio_entrada': 0,
@@ -156,8 +147,7 @@ class ApiService {
     {
       'id_destino': 10,
       'nombre': 'Museo Adolfo Bermúdez Jenkins',
-      'descripcion':
-          'Museo regional que alberga una importante colección arqueológica de las culturas Paracas, Nazca e Ica.',
+      'descripcion': 'Museo regional que alberga una importante colección arqueológica de las culturas Paracas, Nazca e Ica.',
       'ubicacion': 'Centro de Ica, Perú',
       'horario': '8:00 AM - 5:00 PM',
       'precio_entrada': 0,
@@ -167,8 +157,7 @@ class ApiService {
     {
       'id_destino': 11,
       'nombre': 'Parque de la Palma',
-      'descripcion':
-          'Parque ubicado frente a la Universidad Nacional San Luis Gonzaga, conocido por su emblemática palmera.',
+      'descripcion': 'Parque ubicado frente a la Universidad Nacional San Luis Gonzaga, conocido por su emblemática palmera.',
       'ubicacion': 'Frente a la UNICA, Ica, Perú',
       'horario': 'Abierto todo el día',
       'precio_entrada': 0,
@@ -206,12 +195,16 @@ class ApiService {
         debugPrint('✅ [API] ${data.length} destinos cargados desde la API');
         return data.map((json) => Destination.fromJson(json)).toList();
       } else {
-        debugPrint('⚠ [API] Error HTTP ${response.statusCode}, usando fallback');
+        debugPrint(
+          '⚠ [API] Error HTTP ${response.statusCode}, usando fallback',
+        );
         return _getFallbackDestinos(idCategoria: idCategoria, buscar: buscar);
       }
     } catch (e) {
       debugPrint('❌ [API] Error de conexión: $e');
-      debugPrint('📦 [API] Usando datos de respaldo (${_fallbackDestinos.length} destinos)');
+      debugPrint(
+        '📦 [API] Usando datos de respaldo (${_fallbackDestinos.length} destinos)',
+      );
       return _getFallbackDestinos(idCategoria: idCategoria, buscar: buscar);
     }
   }
@@ -230,7 +223,9 @@ class ApiService {
         debugPrint('✅ [API] Destino $id cargado desde la API');
         return Destination.fromJson(json.decode(response.body));
       } else {
-        debugPrint('⚠ [API] Error HTTP ${response.statusCode}, usando fallback');
+        debugPrint(
+          '⚠ [API] Error HTTP ${response.statusCode}, usando fallback',
+        );
         return _getFallbackDestinoById(id);
       }
     } catch (e) {
@@ -255,13 +250,19 @@ class ApiService {
         debugPrint('✅ [API] ${data.length} categorías cargadas desde la API');
         return data.map((json) => Category.fromJson(json)).toList();
       } else {
-        debugPrint('⚠ [API] Error HTTP ${response.statusCode}, usando fallback');
-        return _fallbackCategorias.map((json) => Category.fromJson(json)).toList();
+        debugPrint(
+          '⚠ [API] Error HTTP ${response.statusCode}, usando fallback',
+        );
+        return _fallbackCategorias
+            .map((json) => Category.fromJson(json))
+            .toList();
       }
     } catch (e) {
       debugPrint('❌ [API] Error de conexión: $e');
       debugPrint('📦 [API] Usando categorías de respaldo');
-      return _fallbackCategorias.map((json) => Category.fromJson(json)).toList();
+      return _fallbackCategorias
+          .map((json) => Category.fromJson(json))
+          .toList();
     }
   }
 
@@ -273,8 +274,9 @@ class ApiService {
     int? idCategoria,
     String? buscar,
   }) {
-    List<Destination> destinos =
-        _fallbackDestinos.map((json) => Destination.fromJson(json)).toList();
+    List<Destination> destinos = _fallbackDestinos
+        .map((json) => Destination.fromJson(json))
+        .toList();
 
     if (idCategoria != null) {
       destinos = destinos.where((d) => d.idCategoria == idCategoria).toList();
