@@ -76,8 +76,9 @@ backend/.env.*
 backend/venv/
 backend/.venv/
 backend/env/
-venv/
 .venv/
+venv/
+
 
 # Caché y archivos generados de Python
 __pycache__/
