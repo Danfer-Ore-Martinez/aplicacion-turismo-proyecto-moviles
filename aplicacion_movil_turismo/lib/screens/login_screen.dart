@@ -4,10 +4,12 @@ import '../core/app_colors.dart';
 import '../core/app_dark_colors.dart';
 import '../core/text_styles.dart';
 import '../core/theme_provider.dart';
+import '../core/session_provider.dart';
+import '../services/api_service.dart';
 import 'home_screen.dart';
+import 'register_screen.dart';
 
-/// Pantalla de login básico (sin autenticación real)
-/// Sirve como punto de entrada antes de mostrar la pantalla principal
+/// Pantalla de inicio de sesión.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -16,23 +18,153 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final TextEditingController _nameController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  final TextEditingController _correoController = TextEditingController();
+  final TextEditingController _contrasenaController = TextEditingController();
+
+  bool _ocultarContrasena = true;
+  bool _isLoading = false;
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _correoController.dispose();
+    _contrasenaController.dispose();
     super.dispose();
   }
 
-  void _onLogin() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => HomeScreen(
-          userName: _nameController.text.trim().isEmpty
-              ? 'Viajero'
-              : _nameController.text.trim(),
+  /// Valida las credenciales e inicia la sesión.
+  Future<void> _onLogin() async {
+    if (_isLoading || !_formKey.currentState!.validate()) return;
+
+    setState(() => _isLoading = true);
+
+    try {
+      final usuario = await ApiService.iniciarSesion(
+        correo: _correoController.text.trim(),
+        contrasena: _contrasenaController.text,
+      );
+
+      if (!mounted) return;
+
+      context.read<SessionProvider>().iniciarSesion(usuario);
+
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => HomeScreen(userName: usuario.nombre),
         ),
-      ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      final mensaje = e is Exception &&
+              e.toString().startsWith('Exception: ')
+          ? e.toString().replaceFirst('Exception: ', '')
+          : 'No se pudo conectar con el servidor';
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(mensaje)),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  /// Construye los campos del formulario.
+  Widget _buildField({
+    required String label,
+    required String hint,
+    required IconData icon,
+    required TextEditingController controller,
+    required bool isDark,
+    required String? Function(String?) validator,
+    bool isPassword = false,
+  }) {
+    final textColor = isDark
+        ? AppDarkColors.textPrimary
+        : AppColors.textPrimary;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTextStyles.bodyText.copyWith(
+            color: textColor,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: controller,
+          validator: validator,
+          obscureText: isPassword && _ocultarContrasena,
+          keyboardType: isPassword
+              ? TextInputType.visiblePassword
+              : TextInputType.emailAddress,
+          autocorrect: false,
+          enableSuggestions: !isPassword,
+          style: AppTextStyles.bodyText.copyWith(
+            color: textColor,
+          ),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: AppTextStyles.secondaryText.copyWith(
+              color: isDark
+                  ? AppDarkColors.textSecondary
+                  : AppColors.textPrimary.withValues(alpha: 0.4),
+            ),
+            prefixIcon: Icon(
+              icon,
+              color: isDark
+                  ? AppDarkColors.secondary
+                  : AppColors.primary,
+            ),
+            suffixIcon: isPassword
+                ? IconButton(
+                    icon: Icon(
+                      _ocultarContrasena
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _ocultarContrasena = !_ocultarContrasena;
+                      });
+                    },
+                  )
+                : null,
+            filled: true,
+            fillColor: isDark
+                ? AppDarkColors.surfaceVariant
+                : AppColors.surface,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 16,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(
+                color: isDark
+                    ? AppDarkColors.border
+                    : AppColors.secondary.withValues(alpha: 0.3),
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+                width: 2,
+              ),
+            ),
+          ),
+          onFieldSubmitted: isPassword ? (_) => _onLogin() : null,
+        ),
+      ],
     );
   }
 
@@ -42,160 +174,187 @@ class _LoginScreenState extends State<LoginScreen> {
     final isDark = themeProvider.isDarkMode;
 
     return Scaffold(
-      backgroundColor: isDark ? AppDarkColors.background : AppColors.background,
+      backgroundColor: isDark
+          ? AppDarkColors.background
+          : AppColors.background,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Logo / Ícono principal
-              const SizedBox(height: 40),
-              Container(
-                width: 120,
-                height: 120,
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(30),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.3),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.landscape,
-                  color: AppColors.surface,
-                  size: 60,
-                ),
-              ),
-              const SizedBox(height: 32),
-              // Título de la app
-              Text(
-                'Ica Tours',
-                style: (isDark
-                        ? AppTextStyles.titleMain.copyWith(
-                            fontSize: 32,
-                            color: AppDarkColors.textPrimary,
-                          )
-                        : AppTextStyles.titleMain)
-                    .copyWith(fontSize: 32),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Descubre los atractivos turísticos de Ica',
-                style: AppTextStyles.secondaryText.copyWith(
-                  color: isDark
-                      ? AppDarkColors.textSecondary
-                      : AppColors.textPrimary.withValues(alpha: 0.6),
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 48),
-              // Campo de nombre
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? AppDarkColors.surfaceVariant
-                      : AppColors.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: (isDark ? AppDarkColors.shadow : Colors.black)
-                          .withValues(alpha: 0.06),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                  border: Border.all(
-                    color: isDark
-                        ? AppDarkColors.border
-                        : AppColors.secondary.withValues(alpha: 0.3),
-                    width: 1,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.person_outline,
-                      color: isDark
-                          ? AppDarkColors.secondary
-                          : AppColors.primary,
-                      size: 22,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: TextField(
-                        controller: _nameController,
-                        style: AppTextStyles.bodyText.copyWith(
-                          color: isDark
-                              ? AppDarkColors.textPrimary
-                              : AppColors.textPrimary,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: 'Ingresa tu nombre',
-                          hintStyle: AppTextStyles.secondaryText.copyWith(
-                            color: isDark
-                                ? AppDarkColors.textSecondary
-                                : AppColors.textPrimary
-                                    .withValues(alpha: 0.4),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Form(
+              key: _formKey,
+              child: CustomScrollView(
+                slivers: [
+                  // Contenido del formulario
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                      ),
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 40),
+
+                          // Logo principal
+                          const Icon(
+                            Icons.location_on,
+                            color: AppColors.primary,
+                            size: 80,
                           ),
-                          border: InputBorder.none,
-                          contentPadding:
-                              const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                        onSubmitted: (_) => _onLogin(),
+                          const SizedBox(height: 16),
+
+                          // Título de la aplicación
+                          Text(
+                            'Aplicación Turística de Ica',
+                            style: AppTextStyles.titleMain.copyWith(
+                              fontSize: 26,
+                              color: isDark
+                                  ? AppDarkColors.textPrimary
+                                  : AppColors.textPrimary,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Bienvenido, inicia sesión para continuar',
+                            style: AppTextStyles.secondaryText.copyWith(
+                              color: isDark
+                                  ? AppDarkColors.textSecondary
+                                  : AppColors.textPrimary
+                                      .withValues(alpha: 0.6),
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 36),
+
+                          // Campo de correo electrónico
+                          _buildField(
+                            label: 'Correo electrónico',
+                            hint: 'Ingresa tu correo',
+                            icon: Icons.email_outlined,
+                            controller: _correoController,
+                            isDark: isDark,
+                            validator: (value) {
+                              if (value == null ||
+                                  value.trim().isEmpty) {
+                                return 'Ingresa tu correo electrónico';
+                              }
+
+                              if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                  .hasMatch(value.trim())) {
+                                return 'Ingresa un correo válido';
+                              }
+
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 20),
+
+                          // Campo de contraseña
+                          _buildField(
+                            label: 'Contraseña',
+                            hint: 'Ingresa tu contraseña',
+                            icon: Icons.lock_outline,
+                            controller: _contrasenaController,
+                            isDark: isDark,
+                            isPassword: true,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Ingresa tu contraseña';
+                              }
+
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 28),
+
+                          // Botón de inicio de sesión
+                          SizedBox(
+                            width: double.infinity,
+                            height: 50,
+                            child: ElevatedButton(
+                              onPressed: _isLoading ? null : _onLogin,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: AppColors.surface,
+                                elevation: 4,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: _isLoading
+                                  ? const SizedBox(
+                                      width: 24,
+                                      height: 24,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AppColors.surface,
+                                      ),
+                                    )
+                                  : Text(
+                                      'Iniciar sesión',
+                                      style: AppTextStyles.titleCard.copyWith(
+                                        color: AppColors.surface,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+
+                          // Enlace de registro
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                '¿No tienes una cuenta?',
+                                style: AppTextStyles.secondaryText.copyWith(
+                                  color: isDark
+                                      ? AppDarkColors.textSecondary
+                                      : AppColors.textPrimary,
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const RegisterScreen(),
+                                    ),
+                                  );
+                                },
+                                child: const Text(
+                                  'Regístrate',
+                                  style: TextStyle(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 24),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              // Botón de ingreso
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: _onLogin,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.surface,
-                    elevation: 4,
-                    shadowColor: AppColors.primary.withValues(alpha: 0.4),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                  ),
+
+                  // Imagen inferior que ocupa el espacio disponible
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 180,
+                      child: Image.asset(
+                        'assets/images/huacachina_login.jpg',
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
-                  child: Text(
-                    'Ingresar',
-                    style: AppTextStyles.titleCard.copyWith(
-                      color: AppColors.surface,
-                      fontSize: 16,
-                    ),
-                  ),
-                ),
+                ],
               ),
-              const Spacer(),
-              // Texto inferior
-              Padding(
-                padding: const EdgeInsets.only(bottom: 24),
-                child: Text(
-                  'Explora Ica con nosotros 🌵',
-                  style: AppTextStyles.secondaryText.copyWith(
-                    color: isDark
-                        ? AppDarkColors.textSecondary
-                        : AppColors.textPrimary.withValues(alpha: 0.4),
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

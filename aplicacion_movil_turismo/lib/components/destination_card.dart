@@ -9,11 +9,15 @@ import '../models/destination_model.dart';
 class DestinationCard extends StatelessWidget {
   final Destination destination;
   final VoidCallback? onTap;
+  final bool isFavorite;
+  final VoidCallback? onFavoriteTap;
 
   const DestinationCard({
     super.key,
     required this.destination,
     this.onTap,
+    this.isFavorite = false,
+    this.onFavoriteTap,
   });
 
   @override
@@ -80,6 +84,33 @@ class DestinationCard extends StatelessWidget {
                   child: SizedBox(height: 100),
                 ),
               ),
+              // Boton para agregar o eliminar favoritos
+              if (onFavoriteTap != null)
+                Positioned(
+                  top: 12,
+                  right: 12,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.45),
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      icon: Icon(
+                        isFavorite
+                            ? Icons.favorite
+                            : Icons.favorite_border,
+                        color: isFavorite
+                            ? Colors.red
+                            : Colors.white,
+                        size: 26,
+                      ),
+                      tooltip: isFavorite
+                          ? 'Quitar de favoritos'
+                          : 'Agregar a favoritos',
+                      onPressed: onFavoriteTap,
+                    ),
+                  ),
+                ),
               // Texto sobre la imagen
               Positioned(
                 bottom: 12,
@@ -124,8 +155,8 @@ class DestinationCard extends StatelessWidget {
       'Palmera de las 7 Cabezas': 'assets/images/palmeras.jpg',
       'Fiesta de la Vendimia': 'assets/images/vendimia.jpg',
       'Procesión del Señor de Luren': 'assets/images/procesion_luren.jpg',
-      'Museo Adolfo Bermudez Jenkins': 'assets/images/museo_adolfo.jpg',
-      'Parque la Palma': 'assets/images/palma.png',
+      'Museo Adolfo Bermúdez Jenkins': 'assets/images/museo_adolfo.jpg',
+      'Parque de la Palma': 'assets/images/palma.png',
     };
     return map[nombre] ?? 'assets/images/placeholder.jpg';
   }
