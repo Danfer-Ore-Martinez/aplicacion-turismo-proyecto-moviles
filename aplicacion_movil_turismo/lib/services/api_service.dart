@@ -24,7 +24,7 @@ class ApiService {
   );
 
   // Tiempo máximo de espera para cada petición HTTP
-  static const Duration _timeout = Duration(seconds: 3);
+  static const Duration _timeout = Duration(seconds: 10);
 
   // ============================================================
   //  Datos de respaldo (fallback) cuando la API no está disponible
@@ -577,20 +577,19 @@ class ApiService {
       rethrow;
     }
   }
+
   /// Obtiene los destinos favoritos de un usuario.
   static Future<List<Destination>> obtenerFavoritos(int idUsuario) async {
     try {
-      final response = await http.get(
-        Uri.parse('$_baseUrl/usuarios/$idUsuario/favoritos'),
-      ).timeout(_timeout);
+      final response = await http
+          .get(Uri.parse('$_baseUrl/usuarios/$idUsuario/favoritos'))
+          .timeout(_timeout);
 
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
 
         return data.map((item) {
-          return Destination.fromJson(
-            item['destino'] as Map<String, dynamic>,
-          );
+          return Destination.fromJson(item['destino'] as Map<String, dynamic>);
         }).toList();
       }
 
@@ -600,19 +599,17 @@ class ApiService {
       rethrow;
     }
   }
+
   /// Agrega un destino a los favoritos del usuario.
-  static Future<void> agregarFavorito(
-    int idUsuario,
-    int idDestino,
-  ) async {
+  static Future<void> agregarFavorito(int idUsuario, int idDestino) async {
     try {
-      final response = await http.post(
-        Uri.parse('$_baseUrl/usuarios/$idUsuario/favoritos'),
-        headers: _jsonHeaders,
-        body: jsonEncode({
-          'id_destino': idDestino,
-        }),
-      ).timeout(_timeout);
+      final response = await http
+          .post(
+            Uri.parse('$_baseUrl/usuarios/$idUsuario/favoritos'),
+            headers: _jsonHeaders,
+            body: jsonEncode({'id_destino': idDestino}),
+          )
+          .timeout(_timeout);
 
       if (response.statusCode != 201) {
         throw Exception('No se pudo agregar el favorito');
@@ -622,17 +619,15 @@ class ApiService {
       rethrow;
     }
   }
+
   /// Elimina un destino de los favoritos del usuario.
-  static Future<void> eliminarFavorito(
-    int idUsuario,
-    int idDestino,
-  ) async {
+  static Future<void> eliminarFavorito(int idUsuario, int idDestino) async {
     try {
-      final response = await http.delete(
-        Uri.parse(
-          '$_baseUrl/usuarios/$idUsuario/favoritos/$idDestino',
-        ),
-      ).timeout(_timeout);
+      final response = await http
+          .delete(
+            Uri.parse('$_baseUrl/usuarios/$idUsuario/favoritos/$idDestino'),
+          )
+          .timeout(_timeout);
 
       if (response.statusCode != 204) {
         throw Exception('No se pudo eliminar el favorito');
