@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../core/app_colors.dart';
 import '../core/app_dark_colors.dart';
 import '../core/text_styles.dart';
@@ -33,8 +34,9 @@ class DestinationCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: (isDark ? AppDarkColors.shadow : Colors.black)
-                  .withValues(alpha: 0.15),
+              color: (isDark ? AppDarkColors.shadow : Colors.black).withValues(
+                alpha: 0.15,
+              ),
               blurRadius: 8,
               offset: const Offset(0, 3),
             ),
@@ -51,9 +53,7 @@ class DestinationCard extends StatelessWidget {
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
                   return Container(
-                    color: (isDark
-                            ? AppDarkColors.primary
-                            : AppColors.primary)
+                    color: (isDark ? AppDarkColors.primary : AppColors.primary)
                         .withValues(alpha: 0.1),
                     child: Icon(
                       Icons.broken_image,
@@ -75,10 +75,7 @@ class DestinationCard extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.bottomCenter,
                       end: Alignment.topCenter,
-                      colors: [
-                        Colors.black54,
-                        Colors.transparent,
-                      ],
+                      colors: [Colors.black54, Colors.transparent],
                     ),
                   ),
                   child: SizedBox(height: 100),
@@ -96,12 +93,8 @@ class DestinationCard extends StatelessWidget {
                     ),
                     child: IconButton(
                       icon: Icon(
-                        isFavorite
-                            ? Icons.favorite
-                            : Icons.favorite_border,
-                        color: isFavorite
-                            ? Colors.red
-                            : Colors.white,
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                        color: isFavorite ? Colors.red : Colors.white,
                         size: 26,
                       ),
                       tooltip: isFavorite
@@ -155,8 +148,8 @@ class DestinationCard extends StatelessWidget {
       'Palmera de las 7 Cabezas': 'assets/images/palmeras.jpg',
       'Fiesta de la Vendimia': 'assets/images/vendimia.jpg',
       'Procesión del Señor de Luren': 'assets/images/procesion_luren.jpg',
-      'Museo Adolfo Bermúdez Jenkins': 'assets/images/museo_adolfo.jpg',
-      'Parque de la Palma': 'assets/images/palma.png',
+      'Museo Adolfo Bermudez Jenkins': 'assets/images/museo_adolfo.jpg',
+      'Parque la Palma': 'assets/images/palma.png',
     };
     return map[nombre] ?? 'assets/images/placeholder.jpg';
   }
